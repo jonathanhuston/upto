@@ -4,3 +4,6 @@
 target/
 out/
 .DS_Store
+
+# The file macOS keeps for a custom folder icon
+Icon?
