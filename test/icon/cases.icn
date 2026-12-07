@@ -1,6 +1,6 @@
-# The seven example cases in Icon itself, as a check on the Clojure spike.
-# Run with:  gcon run spike/icon/cases.icn
-# Positions printed here count from 1, as Icon does; the spike counts from 0.
+# The seven example cases in Icon itself, as a check on upto.
+# Run with:  gcon run test/icon/cases.icn
+# Positions printed here count from 1, as Icon does; upto counts from 0.
 
 procedure main()
    local k, v, n, w, a, host, port, line

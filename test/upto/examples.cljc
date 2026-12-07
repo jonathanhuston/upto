@@ -1,13 +1,14 @@
-(ns scan.cases
-  "Stage 1 spike: the seven example cases, each written four ways.
+(ns upto.examples
+  "The seven example cases of the README, each written three ways:
 
     *-regex    regular expressions through clojure.core
     *-matcher  java.util.regex.Matcher through interop (JVM only)
-    *-scan     this library, binding form
-    *-capture  this library, capture-map form"
+    (no suffix) upto
+
+  The README shows these definitions; upto.doc-test checks that the two
+  have not drifted apart."
   (:require [clojure.string :as str]
-            [scan.capture :as c]
-            [scan.spike :as s]))
+            [upto.core :as u]))
 
 ;; ---------------------------------------------------------------------------
 ;; 1. key = value        "  retries = 42  # default"  =>  ["retries" 42]
@@ -25,21 +26,13 @@
            (when (.find m)
              [k (parse-long (.group m))]))))))
 
-(defn kv-scan [line]
-  (s/scan line
-    [_ (s/tab (s/upto s/letters))
-     k (s/tab (s/many s/letters))
-     _ (s/tab (s/upto s/digits))
-     v (s/tab (s/many s/digits))]
+(defn kv [line]
+  (u/scan line
+    [_ (u/tab (u/upto u/letters))
+     k (u/tab (u/many u/letters))
+     _ (u/tab (u/upto u/digits))
+     v (u/tab (u/many u/digits))]
     [k (parse-long v)]))
-
-(defn kv-capture [line]
-  (when-let [{:keys [k v]} (c/scan line
-                             (s/tab (s/upto s/letters))
-                             (c/as :k (s/tab (s/many s/letters)))
-                             (s/tab (s/upto s/digits))
-                             (c/as :v parse-long (s/tab (s/many s/digits))))]
-    [k v]))
 
 ;; ---------------------------------------------------------------------------
 ;; 2. Every word in a line     "It's 10:14, time for tea"
@@ -56,20 +49,13 @@
            (recur (conj out (.group m)))
            out)))))
 
-(defn words-scan [line]
-  (s/scan line
-    [ws (s/rep (s/step [_ (s/tab (s/upto s/letters))
-                        w (s/tab (s/many s/letters))]
-                 w))]
-    ws))
+(def word
+  (u/step [_ (u/tab (u/upto u/letters))
+           w (u/tab (u/many u/letters))]
+    w))
 
-(defn words-capture [line]
-  (get (c/scan line
-         (s/rep (c/in-order
-                  (s/tab (s/upto s/letters))
-                  (c/collect :words (s/tab (s/many s/letters))))))
-       :words
-       []))
+(defn words [line]
+  (u/scan line [ws (u/rep word)] ws))
 
 ;; ---------------------------------------------------------------------------
 ;; 3. Length-prefixed fields     "4:spam3:egg"  =>  ["spam" "egg"]
@@ -99,25 +85,16 @@
                      (recur to (conj out (subs line from to))))))))))))
 
 (def field
-  (s/step [n (s/tab (s/many s/digits))
-           _ (s/lit ":")
-           w (s/move (parse-long n))]
+  (u/step [n (u/tab (u/many u/digits))
+           _ (u/lit ":")
+           w (u/move (parse-long n))]
     w))
 
-(defn fields-scan [line]
-  (s/scan line
-    [fs (s/rep field)
-     _  (s/pos s/end)]
+(defn fields [line]
+  (u/scan line
+    [fs (u/rep field)
+     _  (u/pos u/end)]
     fs))
-
-(defn fields-capture [line]
-  (when-let [caps (c/scan line
-                    (s/rep (c/in-order
-                             (c/as :n parse-long (s/tab (s/many s/digits)))
-                             (s/lit ":")
-                             (c/collect :fields (c/from #(s/move (:n %))))))
-                    (s/pos s/end))]
-    (get caps :fields [])))
 
 ;; ---------------------------------------------------------------------------
 ;; 4. A CSV line with quoted fields and doubled quotes
@@ -147,42 +124,24 @@
 (def not-quote #(not= % \"))
 
 (def quoted
-  (s/step [_     (s/lit "\"")
-           parts (s/rep (s/alt (s/tab (s/many not-quote))
-                               (s/step [_ (s/lit "\"\"")] "\"")))
-           _     (s/lit "\"")]
+  (u/step [_     (u/lit "\"")
+           parts (u/rep (u/alt (u/tab (u/many not-quote))
+                               (u/step [_ (u/lit "\"\"")] "\"")))
+           _     (u/lit "\"")]
     (apply str parts)))
 
-(def bare (s/tab (s/alt (s/upto ",") s/end)))
+(def bare (u/tab (u/alt (u/upto ",") u/end)))
 
-(def csv-field (s/alt quoted bare))
+(def csv-field (u/alt quoted bare))
 
-(defn csv-scan [line]
-  (s/scan line
+(defn csv [line]
+  (u/scan line
     [f  csv-field
-     fs (s/rep (s/step [_ (s/lit ",")
+     fs (u/rep (u/step [_ (u/lit ",")
                         f csv-field]
                  f))
-     _  (s/pos s/end)]
+     _  (u/pos u/end)]
     (into [f] fs)))
-
-(def quoted-c
-  (c/in-order (s/lit "\"")
-              (s/rep (s/alt (s/tab (s/many not-quote)) (s/lit "\"\"")))
-              (s/lit "\"")))
-
-(defn- unquoted [[_ parts _]]
-  (str/replace (apply str parts) "\"\"" "\""))
-
-(def csv-field-c
-  (s/alt (c/collect :fields unquoted quoted-c)
-         (c/collect :fields bare)))
-
-(defn csv-capture [line]
-  (:fields (c/scan line
-             csv-field-c
-             (s/rep (c/in-order (s/lit ",") csv-field-c))
-             (s/pos s/end))))
 
 ;; ---------------------------------------------------------------------------
 ;; 5. Top-level arguments     "f(a, g(b, c), d)"  =>  ["a" "g(b, c)" "d"]
@@ -202,28 +161,20 @@
              (let [ch  (.group m)
                    arg #(str/trim (subs call from (.start m)))]
                (cond
-                 (= ch "(")      (recur (inc depth) from out)
-                 (pos? depth)    (recur (if (= ch ")") (dec depth) depth) from out)
-                 (= ch ")")      (conj out (arg))
-                 :else           (recur depth (.end m) (conj out (arg)))))))))))
+                 (= ch "(")   (recur (inc depth) from out)
+                 (pos? depth) (recur (if (= ch ")") (dec depth) depth) from out)
+                 (= ch ")")   (conj out (arg))
+                 :else        (recur depth (.end m) (conj out (arg)))))))))))
 
-(defn args-scan [call]
-  (s/scan call
-    [_      (s/tab (s/upto "("))
-     _      (s/move 1)
-     args   (s/rep (s/step [a (s/tab (s/bal ","))
-                            _ (s/move 1)]
-                     a))
-     final  (s/tab (s/bal ")"))]
+(defn args [call]
+  (u/scan call
+    [_     (u/tab (u/upto "("))
+     _     (u/move 1)
+     args  (u/rep (u/step [a (u/tab (u/bal ","))
+                           _ (u/move 1)]
+                    a))
+     final (u/tab (u/bal ")"))]
     (mapv str/trim (conj args final))))
-
-(defn args-capture [call]
-  (:args (c/scan call
-           (s/tab (s/upto "("))
-           (s/move 1)
-           (s/rep (c/in-order (c/collect :args str/trim (s/tab (s/bal ",")))
-                              (s/move 1)))
-           (c/collect :args str/trim (s/tab (s/bal ")"))))))
 
 ;; ---------------------------------------------------------------------------
 ;; 6. A split that depends on what follows
@@ -239,21 +190,13 @@
        (when (.find m)
          [(subs addr 0 (.start m)) (parse-long (.group m 1))]))))
 
-(defn hostport-scan [addr]
-  (s/scan addr
-    [host (s/tab (s/upto ":"))
-     _    (s/move 1)
-     port (s/tab (s/many s/digits))
-     _    (s/pos s/end)]
+(defn hostport [addr]
+  (u/scan addr
+    [host (u/tab (u/upto ":"))
+     _    (u/move 1)
+     port (u/tab (u/many u/digits))
+     _    (u/pos u/end)]
     [host (parse-long port)]))
-
-(defn hostport-capture [addr]
-  (when-let [{:keys [host port]} (c/scan addr
-                                   (c/as :host (s/tab (s/upto ":")))
-                                   (s/move 1)
-                                   (c/as :port parse-long (s/tab (s/many s/digits)))
-                                   (s/pos s/end))]
-    [host port]))
 
 ;; ---------------------------------------------------------------------------
 ;; 7. A value checked mid-scan, with a fallback to a second format
@@ -277,36 +220,20 @@
                  (and (<= 1 a 12) (<= 1 b 31)) [y a b]))))))
 
 (defn number [pattern]
-  (s/step [d (s/re pattern)] (parse-long d)))
+  (u/step [d (u/re pattern)] (parse-long d)))
 
-(def day   (s/step [d (number #"[0-9]{1,2}") :when (<= 1 d 31)] d))
-(def month (s/step [m (number #"[0-9]{1,2}") :when (<= 1 m 12)] m))
+(def day   (u/step [d (number #"[0-9]{1,2}") :when (<= 1 d 31)] d))
+(def month (u/step [m (number #"[0-9]{1,2}") :when (<= 1 m 12)] m))
 (def year  (number #"[0-9]{4}"))
 
 (def day-first
-  (s/step [d day, _ (s/lit "/"), m month, _ (s/lit "/"), y year] [y m d]))
+  (u/step [d day, _ (u/lit "/"), m month, _ (u/lit "/"), y year] [y m d]))
 
 (def month-first
-  (s/step [m month, _ (s/lit "/"), d day, _ (s/lit "/"), y year] [y m d]))
+  (u/step [m month, _ (u/lit "/"), d day, _ (u/lit "/"), y year] [y m d]))
 
-(defn date-scan [text]
-  (s/scan text
-    [date (s/alt day-first month-first)
-     _    (s/pos s/end)]
-    date))
-
-(defn- number-c [k pattern lo hi]
-  (c/in-order (c/as k parse-long (s/re pattern))
-              (c/check #(<= lo (k %) hi))))
-
-(def day-c   (number-c :d #"[0-9]{1,2}" 1 31))
-(def month-c (number-c :m #"[0-9]{1,2}" 1 12))
-(def year-c  (c/as :y parse-long (s/re #"[0-9]{4}")))
-
-(defn date-capture [text]
-  (when-let [{:keys [y m d]}
-             (c/scan text
-               (s/alt (c/in-order day-c (s/lit "/") month-c (s/lit "/") year-c)
-                      (c/in-order month-c (s/lit "/") day-c (s/lit "/") year-c))
-               (s/pos s/end))]
-    [y m d]))
+(defn date [text]
+  (u/scan text
+    [d (u/alt day-first month-first)
+     _ (u/pos u/end)]
+    d))

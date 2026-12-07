@@ -1,0 +1,2 @@
+{:config-paths ["../resources/clj-kondo.exports/io.github.jonathanhuston/upto"]
+ :lint-as {clojure.test.check.properties/for-all clojure.core/let}}

@@ -1,0 +1,3 @@
+{:hooks {:analyze-call {upto.core/step     hooks.upto/step
+                        upto.core/scan     hooks.upto/scan
+                        upto.core/scan-all hooks.upto/scan}}}

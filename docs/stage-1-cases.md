@@ -1,7 +1,11 @@
 # Stage 1: the seven cases, side by side
 
 7 December 2026. Written for Jonathan to choose the API style, the name, and whether this is
-worth a library. All the code below is in `spike/scan/cases.cljc` and is run by the tests.
+worth a library. All the code below was in `spike/scan/cases.cljc` and was run by the tests.
+
+**Outcome:** Jonathan chose the binding form, the name `upto`, positions from 0, all three
+platforms and EPL 2.0. The spike was removed when the library was written; it is in the git
+history at commit `51683dd`. The `spike/` paths below refer to that commit.
 
 ## What was built
 

@@ -1,0 +1,12 @@
+{:paths ["src" "test"]
+ :tasks
+ {test {:doc      "Run the tests under Babashka"
+        :requires ([clojure.test :as t]
+                   [upto.core-test]
+                   [upto.examples-test]
+                   [upto.properties-test])
+        :task     (let [result (t/run-tests 'upto.core-test
+                                            'upto.examples-test
+                                            'upto.properties-test)]
+                    (when-not (t/successful? result)
+                      (System/exit 1)))}}}
