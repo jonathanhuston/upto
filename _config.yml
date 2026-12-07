@@ -1,1 +1,14 @@
 theme: jekyll-theme-hacker
+
+# The site is the README and the licence. Everything else is in the repository only.
+# A new top-level file or folder is published unless it is added here.
+exclude:
+  - CLAUDE.md
+  - CHANGELOG.md
+  - docs
+  - src
+  - test
+  - resources
+  - build.clj
+  - deps.edn
+  - bb.edn

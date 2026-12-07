@@ -7,7 +7,9 @@ Clojure. Public on GitHub at <https://github.com/jonathanhuston/upto>, branch `m
 
 Version 0.1.0 is tagged `v0.1.0` (commit `4c92194`) and usable as a git dependency. The README
 is also published with GitHub Pages at <https://jonathanhuston.github.io/upto/>, built by Jekyll
-from `main` with the theme named in `_config.yml`. There is no Clojars release. Tagging a
+from `main` with the theme named in `_config.yml`. The site is the README and the licence only:
+`_config.yml` excludes everything else, and a new top-level file or folder must be added to
+that list or it is published too. There is no Clojars release. Tagging a
 release and deploying to Clojars are Jonathan's call each time: prepare, then ask. The steps are
 in `docs/releasing.md`.
 
