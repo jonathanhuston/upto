@@ -1,0 +1,124 @@
+# The seven example cases in Icon itself, as a check on the Clojure spike.
+# Run with:  gcon run spike/icon/cases.icn
+# Positions printed here count from 1, as Icon does; the spike counts from 0.
+
+procedure main()
+   local k, v, n, w, a, host, port, line
+
+   # 1. key = value
+   "  retries = 42  # default" ? {
+      if tab(upto(&letters)) & (k := tab(many(&letters))) &
+         tab(upto(&digits)) & (v := tab(many(&digits))) then
+         write("1: ", k, " ", integer(v))
+   }
+
+   # 2. every word in a line
+   writes("2:")
+   "It's 10:14, time for tea" ? {
+      while tab(upto(&letters)) do
+         writes(" [", tab(many(&letters)), "]")
+   }
+   write()
+
+   # 3. length-prefixed fields
+   every line := "4:spam3:egg" | "0:5:a:b:c1:x" | "4:spa" do {
+      writes("3:")
+      line ? {
+         while (n := tab(many(&digits))) & =":" & (w := move(n)) do
+            writes(" [", w, "]")
+         write(if pos(0) then "" else " -- fails")
+      }
+   }
+
+   # 4. a CSV line with quoted fields and doubled quotes
+   every line := "a,\"b,c\",\"say \"\"hi\"\"\",,d" | ",a," | "\"\"\"\",x" do {
+      writes("4:")
+      line ? {
+         writes(" [", field(), "]")
+         while ="," do
+            writes(" [", field(), "]")
+         write(if pos(0) then "" else " -- fails")
+      }
+   }
+
+   # 5. top-level arguments
+   every line := "f(a, g(b, c), d)" | "f(a, g(h(b), c), d)" | "f(x)" do {
+      writes("5:")
+      line ? {
+         tab(upto('(')) & move(1)
+         while a := tab(bal(',')) do {
+            writes(" [", a, "]")
+            move(1) & tab(many(' '))
+         }
+         if a := tab(bal(')')) then write(" [", a, "]")
+         else write(" -- fails")
+      }
+   }
+
+   # 6. a split that depends on what follows
+   every line := "fe80::1:8080" | "localhost:80" | "localhost:http" do {
+      line ? {
+         if (host := tab(upto(':'))) & move(1) &
+            (port := tab(many(&digits))) & pos(0) then
+            write("6: ", host, " ", integer(port))
+         else write("6: -- fails")
+      }
+   }
+
+   # 7. a value checked mid-scan, with a fallback to a second format
+   every line := "07/12/2026" | "12/25/2026" | "7/1/2026" | "25/13/2026" do {
+      line ? {
+         if a := (dayfirst() | monthfirst()) & pos(0) then
+            write("7: ", a[1], " ", a[2], " ", a[3])
+         else write("7: -- fails")
+      }
+   }
+
+   # Generators
+   writes("find:")
+   every writes(" ", find("an", "banana"))
+   write()
+   writes("bal:")
+   every writes(" ", bal(',)', '(', ')', "a, g(b, c), d)"))
+   write()
+end
+
+# One CSV field: quoted, or everything up to the next comma or the end.
+procedure field()
+   suspend quoted() | tab(upto(',') | 0)
+end
+
+procedure quoted()
+   local start, s
+   start := &pos
+   s := ""
+   if ="\"" then {
+      while s ||:= tab(many(~'"')) | (="\"\"" & "\"")
+      if ="\"" then return s
+   }
+   &pos := start
+   fail
+end
+
+# One or two digits whose value lies from lo to hi.
+procedure upto2(lo, hi)
+   local n
+   suspend (n := integer(tab(any(&digits)) || (tab(any(&digits)) | ""))) &
+           (lo <= n <= hi) & n
+end
+
+procedure year()
+   suspend integer(move(4))
+end
+
+procedure dayfirst()
+   local d, m, y
+   suspend (d := upto2(1, 31)) & ="/" & (m := upto2(1, 12)) & ="/" &
+           (y := year()) & [y, m, d]
+end
+
+procedure monthfirst()
+   local d, m, y
+   suspend (m := upto2(1, 12)) & ="/" & (d := upto2(1, 31)) & ="/" &
+           (y := year()) & [y, m, d]
+end

@@ -1,0 +1,7 @@
+{:paths ["spike"]
+ :aliases
+ {;; clojure -Srepro -M:test
+  :test {:main-opts ["-e" "(require 'scan.cases-test) (let [r (clojure.test/run-tests 'scan.cases-test)] (System/exit (if (clojure.test/successful? r) 0 1)))"]}
+  ;; clojure -Srepro -M:cljs -m cljs.main --target node --output-dir target/cljs --output-to target/cljs/tests.js -c scan.node-runner
+  ;; node target/cljs/tests.js
+  :cljs {:extra-deps {org.clojure/clojurescript {:mvn/version "1.12.145"}}}}}
