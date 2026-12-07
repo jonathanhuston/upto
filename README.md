@@ -102,6 +102,20 @@ take that many characters.
 ;; => "spam"
 ```
 
+The earlier value need not be a number. Here `any` takes one quote character, of either kind,
+and the text must close with the same one:
+
+```clojure
+(u/scan "\"say 'hi'\" ok"
+  [q    (u/tab (u/any "\"'"))
+   text (u/tab (u/upto q))
+   _    (u/lit q)]
+  text)
+;; => "say 'hi'"
+```
+
+(A regex can do this one, with a backreference. It cannot do the counting.)
+
 ### Steps of your own
 
 `step` makes one step out of several, with the same bindings as `scan`. As in `for`, `:let`
