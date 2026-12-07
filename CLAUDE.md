@@ -3,12 +3,13 @@
 A small Clojure library that brings the string scanning of the Icon programming language to
 Clojure. Public on GitHub at <https://github.com/jonathanhuston/upto>, branch `main`.
 
-## State: on GitHub, not yet released
+## State: 0.1.0 released from GitHub
 
-The library, its tests, the README and the packaging are on `main` and pushed. There is no tag
-and no Clojars release, so the README's install line still has `SHA` as a placeholder. Tagging
-a release and deploying to Clojars are Jonathan's call each time: prepare, then ask. The steps
-are in `docs/releasing.md`.
+Version 0.1.0 is tagged `v0.1.0` (commit `4c92194`) and usable as a git dependency. The README
+is also published with GitHub Pages at <https://jonathanhuston.github.io/upto/>, built by Jekyll
+from `main` with the theme named in `_config.yml`. There is no Clojars release. Tagging a
+release and deploying to Clojars are Jonathan's call each time: prepare, then ask. The steps are
+in `docs/releasing.md`.
 
 ## Layout
 

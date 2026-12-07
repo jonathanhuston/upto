@@ -32,11 +32,8 @@ The same scan in Icon, where the idea comes from:
 Add upto to `deps.edn` as a git dependency:
 
 ```edn
-io.github.jonathanhuston/upto {:git/tag "v0.1.0" :git/sha "SHA"}
+io.github.jonathanhuston/upto {:git/tag "v0.1.0" :git/sha "4c92194"}
 ```
-
-`SHA` is the short commit id of the tag, shown on the
-[releases page](https://github.com/jonathanhuston/upto/releases).
 
 The tests run on Clojure 1.12, on ClojureScript 1.12 under Node, and on Babashka 1.13.
 

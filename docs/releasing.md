@@ -1,7 +1,9 @@
 # Releasing
 
-The repository was created and `main` pushed on 7 December 2026. No release has been tagged and
-nothing is on Clojars. Each step that leaves this machine is Jonathan's call.
+Version 0.1.0 was tagged `v0.1.0` and pushed on 7 December 2026. Nothing is on Clojars. Each step
+that leaves this machine is Jonathan's call.
+
+The steps below are written for 0.1.0; for a later version change the numbers.
 
 ## Before any release
 
@@ -29,9 +31,9 @@ nothing is on Clojars. Each step that leaves this machine is Jonathan's call.
    git rev-parse --short=7 v0.1.0^{commit}
    ```
 
-4. In `README.md`, under Installing, replace `SHA` with that id, and in `CHANGELOG.md` replace
-   "not yet released" with the date. Commit and push. The tag stays where it is: the README of
-   the tagged commit cannot contain its own id.
+4. In `README.md`, under Installing, put in the new tag and that id, and in `CHANGELOG.md` give
+   the release its date. Commit and push. The tag stays where it is: the README of the tagged
+   commit cannot contain its own id.
 5. Check it from an empty folder:
 
    ```bash
