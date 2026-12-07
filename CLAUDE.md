@@ -1,13 +1,14 @@
 # upto
 
 A small Clojure library that brings the string scanning of the Icon programming language to
-Clojure. The library is called `upto`; the folder is still called `icon-scan`.
+Clojure. Public on GitHub at <https://github.com/jonathanhuston/upto>, branch `main`.
 
-## State: Stage 4 done, nothing published
+## State: on GitHub, not yet released
 
-The library, its tests, the README and the packaging exist and are committed locally on `main`.
-There is no GitHub repository, no tag and no Clojars release. Each of those is Jonathan's call:
-prepare, then ask. The steps are in `docs/releasing.md`.
+The library, its tests, the README and the packaging are on `main` and pushed. There is no tag
+and no Clojars release, so the README's install line still has `SHA` as a placeholder. Tagging
+a release and deploying to Clojars are Jonathan's call each time: prepare, then ask. The steps
+are in `docs/releasing.md`.
 
 ## Layout
 
@@ -51,19 +52,16 @@ gcon run test/icon/cases.icn
 clojure -Srepro -T:build jar
 ```
 
-Lint with a current clj-kondo; the one installed on this machine is from 2022 and does not know
-`parse-long`:
-
 ```bash
-clojure -Srepro -Sdeps '{:deps {clj-kondo/clj-kondo {:mvn/version "RELEASE"}}}' -M -m clj-kondo.main --lint src test build.clj
+clj-kondo --lint src test build.clj
 ```
 
 ## Rules
 
 - Tests pass on the JVM and under Node before every commit. Commit messages end with a
   `Co-Authored-By:` trailer.
-- Local commits on `main` are fine. Creating the GitHub repository, pushing, tagging and
-  deploying to Clojars are Jonathan's call each time.
+- Local commits on `main` are fine. Pushing, tagging and deploying to Clojars are Jonathan's
+  call each time.
 - No credentials, tokens or home-directory paths in committed files.
 - Original examples only; quote nothing from the Icon book beyond a short attributed phrase.
 - Keep it small. A feature no example needs waits. The library must not grow into a parser

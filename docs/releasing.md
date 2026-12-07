@@ -1,6 +1,7 @@
 # Releasing
 
-Nothing here has been done yet. Each step that leaves this machine is Jonathan's call.
+The repository was created and `main` pushed on 7 December 2026. No release has been tagged and
+nothing is on Clojars. Each step that leaves this machine is Jonathan's call.
 
 ## Before any release
 
@@ -10,9 +11,8 @@ Nothing here has been done yet. Each step that leaves this machine is Jonathan's
 
 ## First release, from GitHub
 
-1. Create the public repository `jonathanhuston/upto` on GitHub and push `main`. The coordinates
-   `io.github.jonathanhuston/upto` depend on that account and repository name. The local folder
-   is still called `icon-scan`; rename it or not, as you like.
+1. Push `main` to <https://github.com/jonathanhuston/upto>. The coordinates
+   `io.github.jonathanhuston/upto` depend on that account and repository name.
 2. Tag the release and push the tag:
 
    ```bash
