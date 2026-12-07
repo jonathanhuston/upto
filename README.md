@@ -196,7 +196,7 @@ Every function has a docstring with examples: `(doc u/bal)`.
 | `=s` | `(lit s)` | Passes over the string `s` |
 | `pos(i)` | `(pos p)` | Succeeds if the cursor is at `p` |
 | `tab(0)`, `pos(0)` | `(tab end)`, `(pos end)` | `end` is the position at the end of the string |
-| <code>e1 &#124; e2</code> | `(alt e1 e2)` | Each alternative in turn |
+| <code class="language-plaintext highlighter-rouge">e1 &#124; e2</code> | `(alt e1 e2)` | Each alternative in turn |
 | `while e` | `(rep e)` | Repeats a step; a vector of its values |
 | `e & test` | `:when test` | A test in the middle of a scan |
 | `&letters`, `&digits` | `letters`, `digits` | Character sets |
